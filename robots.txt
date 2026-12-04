@@ -1,0 +1,6 @@
+# Illam Homestay
+User-agent: *
+Allow: /
+
+# Replace example.com with the live domain
+Sitemap: https://www.example.com/sitemap.xml
