@@ -7,6 +7,8 @@ A single-page website for Illam Homestay. It is built with plain HTML, CSS and J
 - [Editing your details: `js/config.js`](#editing-your-details-jsconfigjs)
 - [Setting the domain](#setting-the-domain)
 - [Photographs](#photographs)
+- [Nearby attractions](#nearby-attractions)
+- [Booking enquiry form](#booking-enquiry-form)
 - [Logo, favicon and fonts](#logo-favicon-and-fonts)
 - [Hosting, caching and compression](#hosting-caching-and-compression)
 - [Accessibility and performance](#accessibility-and-performance)
@@ -20,10 +22,11 @@ illam-homestay/
 ├── index.html            Page markup, meta tags, structured data
 ├── css/style.css         All styles (design tokens are CSS variables at the top)
 ├── js/config.js          ← YOUR DETAILS: contact, location, social, facilities
-├── js/script.js          Behaviour: navigation, animations, gallery, lightbox, form
+├── js/script.js          Behaviour: navigation, animations, gallery, lightbox, carousel, form
 ├── assets/
 │   ├── images/           Hero, logo, Open Graph image
-│   │   └── gallery/      Property photographs (WebP + JPEG, several sizes each)
+│   │   ├── gallery/      Property photographs (WebP + JPEG, several sizes each)
+│   │   └── attractions/  Nearby attractions photos (Wikimedia Commons, WebP + JPEG)
 │   ├── icons/            Favicons and app icons
 │   └── fonts/            Self-hosted Cormorant Garamond and DM Sans (woff2)
 ├── favicon.ico
@@ -128,7 +131,7 @@ Social networks need the absolute `og:image` URL to show the link preview, which
 
 ## Photographs
 
-All photographs on the site are the property photos supplied for this project; no stock images are used. They were cropped only to remove screenshot borders, then exported in several sizes as WebP with JPEG fallbacks.
+All photographs of the house are the property photos supplied for this project; no stock images are used. (The Nearby attractions photos are the one exception: they show the places themselves, and come from Wikimedia Commons. See [Nearby attractions](#nearby-attractions).) They were cropped only to remove screenshot borders, then exported in several sizes as WebP with JPEG fallbacks.
 
 | Supplied file | Used as | Where |
 | --- | --- | --- |
@@ -168,6 +171,55 @@ Each gallery photo is one `<li class="g-item">` in the `#gallery` section of `in
 Use widths of about **480, 800 and 1200 px** in both WebP and JPEG. Any tool that exports WebP will do, for example Squoosh, or Photoshop's *Export As*.
 
 The desktop layout is a hand-composed mosaic tuned for **exactly 13 photos**: see the `.g-item:nth-child(...)` rules under "Desktop" in `css/style.css`. Reordering or replacing photos keeps the layout. To add or remove photos, adjust those `grid-area` rules, or delete the desktop block to fall back to the automatic tablet layout. The lightbox picks up new items automatically.
+
+## Nearby attractions
+
+The **Nearby Attractions** section, between "Slow Down. Breathe." and Location, shows ten places around Trivandrum as cards in an endless, slowly drifting strip.
+
+- **Hover** over the strip with a mouse and it stops; it carries on when the mouse leaves.
+- **Click or tap** a card to open a Google search for that place in a new tab.
+- **Drag** it with the mouse, **swipe** it on a phone, or scroll sideways on a trackpad. After a swipe it rests for a moment before drifting again.
+- **Pause / Play** below the strip stops it for as long as the visitor likes. Pressing Tab to a card also stops it and brings that card fully into view.
+- With **reduced motion** turned on, or **without JavaScript**, it is a still row that scrolls sideways instead.
+
+### Editing a card
+
+Each card is one `<li class="place">` inside `#attractions` in `index.html`. To change one, edit:
+
+- the title inside `<a class="place__link">`, and the short description in `<p class="place__text">`;
+- the small label above the title, in `<p class="place__cat">` (Temple, Beach, Palace and so on);
+- the link's `href`, which is a Google search: `https://www.google.com/search?q=Napier+Museum+Thiruvananthapuram` (words joined with `+`). To open Google Maps instead, use `https://www.google.com/maps/search/?api=1&query=Napier+Museum+Thiruvananthapuram`;
+- the photo: the file names in `srcset` and `src`, and the `alt` text describing what the photo shows.
+
+To add a place, copy a whole `<li class="place">…</li>` block; to remove one, delete its block. The strip adjusts by itself: there is no fixed number of cards. Keep at least four or five so the loop doesn't look sparse on wide screens. If you add or replace a photo, also update **Photo credits** under the strip (and the table below) unless the photo is your own.
+
+Card photos are **4:5 portrait** crops exported at **480 × 600** and **800 × 1000**, as WebP plus JPEG, into `assets/images/attractions/`.
+
+### Photo credits
+
+These photos are freely licensed from [Wikimedia Commons](https://commons.wikimedia.org/) and were cropped to 4:5. Every licence except CC0 requires credit, which the page gives under **Photo credits** below the strip. Keep that list if you keep the photos. CC BY-SA also asks that changed versions (these crops) are shared under the same licence.
+
+| Place | Photographer | Licence | Original |
+| --- | --- | --- | --- |
+| Sree Padmanabhaswamy Temple | Aravind Sivaraj | CC BY-SA 3.0 | [File page](https://commons.wikimedia.org/wiki/File:Padmanabhaswamy_Temple_Gopuram,_eastern_view.JPG) |
+| Kovalam Beach | Amitbalani | CC0 | [File page](https://commons.wikimedia.org/wiki/File:Lighthouse_at_Kovalam_Beach,_Thiruvananthapuram.jpg) |
+| Napier Museum | Shagil Kannur | CC BY-SA 4.0 | [File page](https://commons.wikimedia.org/wiki/File:The_Napier_Museum_of_Thiruvananthapuram,_Kerala_03.jpg) |
+| Kuthiramalika Palace | Gausanchennai | CC BY-SA 4.0 | [File page](https://commons.wikimedia.org/wiki/File:Palace001.jpg) |
+| Shanghumugham Beach | Navaneeth Krishnan S | CC BY-SA 4.0 | [File page](https://commons.wikimedia.org/wiki/File:Sagarakanyaka_(The_Mermaid)_1990_Concrete,_Shankumugham_Beach,_Thiruvananthapuram_by_Kanayi_Kunhiraman_04.jpg) |
+| Ponmudi | Sujithshivam511 | CC BY-SA 4.0 | [File page](https://commons.wikimedia.org/wiki/File:Ponmudi,_kerala_India.jpg) |
+| Poovar Island | Arindambasu2 | CC BY-SA 4.0 | [File page](https://commons.wikimedia.org/wiki/File:Poovar_backwaters_boat_ride,_Kerala,_India.jpg) |
+| Kanakakunnu Palace | Jkurkure | CC BY-SA 4.0 | [File page](https://commons.wikimedia.org/wiki/File:Kanakakkunnu-palace-trivandrum.jpg) |
+| Neyyar Wildlife Sanctuary | JVN5871 | CC BY-SA 4.0 | [File page](https://commons.wikimedia.org/wiki/File:Neyyar_dam_reservoir_1.jpg) |
+| Veli Tourist Village | Aravind Sivaraj | CC BY-SA 3.0 | [File page](https://commons.wikimedia.org/wiki/File:Sunset_at_Veli_Lake.jpg) |
+
+## Booking enquiry form
+
+The form sends its answers as a pre-filled WhatsApp message (or email); see [`contact`](#contact). As well as name, phone, dates and guests, it asks for a **Room**:
+
+- **Single room** or **Double room**: the guest then also chooses the **number of rooms**, from 1 to 4 (it starts at 1). The message reads, for example, *Rooms: 2 double rooms*.
+- **Whole property**: no room count is asked. The message reads *Room: Whole property*.
+
+The options are in `index.html`, in the two `<fieldset>`s inside `#enquiry-form`. To allow more than 4 rooms, copy the last `<label class="choice__option">` line in the "Number of rooms" fieldset and change its `value` and number. To rename an option, change only the text inside `<span class="choice__box">`, and keep its `value` (`single`, `double` or `whole`), because the script relies on it.
 
 ## Logo, favicon and fonts
 
@@ -267,9 +319,10 @@ What is built in, so it isn't undone by accident during later edits:
   - Headings are in order (one `h1`, then `h2`/`h3`) and every photo has descriptive `alt` text. Decorative images use `alt=""`.
   - Form errors are announced and linked to their fields.
   - The form result is read out through a live region.
-- **Reduced motion.** If the visitor's device asks for less motion, the intro curtain, the hero's slow background zoom, the light running around the logo, parallax, reveal animations and custom cursor are all switched off.
+- **Reduced motion.** If the visitor's device asks for less motion, the intro curtain, the hero's slow background zoom, the light running around the logo, parallax, reveal animations and custom cursor are all switched off, and the Nearby attractions strip stands still as a row that scrolls sideways.
 - **Touch devices.** No custom cursor, no parallax, and gallery captions are always visible.
-- **Without JavaScript.** All content is still visible, and gallery photos open as plain image links.
+- **Without JavaScript.** All content is still visible, gallery photos open as plain image links, and the Nearby attractions cards form a row that scrolls sideways.
+- **Moving content.** The attractions strip stops on mouse hover and on keyboard focus, and has a visible Pause button. Its moving copy of the cards is hidden from screen readers and skipped by Tab, so each place is announced and reached only once.
 - **Performance.**
   - The hero image and fonts are preloaded.
   - Every other image is lazy-loaded at the size the screen needs, with WebP plus JPEG fallback.

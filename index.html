@@ -45,7 +45,7 @@
         imagesrcset="assets/images/hero-image-640.webp 640w, assets/images/hero-image-960.webp 960w, assets/images/hero-image.webp 1150w"
         imagesizes="100vw">
 
-  <link rel="stylesheet" href="css/style.css?v=13">
+  <link rel="stylesheet" href="css/style.css?v=15">
 
   <script>
     /* Runs before first paint: enables JS-only styles, skips the intro on repeat visits,
@@ -117,6 +117,7 @@
           <li><a class="primary-nav__link" href="#experience" data-nav-link="experience">Experience</a></li>
           <li><a class="primary-nav__link" href="#gallery" data-nav-link="gallery">Gallery</a></li>
           <li data-facilities-link><a class="primary-nav__link" href="#facilities" data-nav-link="facilities">Facilities</a></li>
+          <li><a class="primary-nav__link" href="#attractions" data-nav-link="attractions">Nearby</a></li>
           <li><a class="primary-nav__link" href="#contact" data-nav-link="contact">Contact</a></li>
         </ul>
       </nav>
@@ -139,7 +140,8 @@
         <li><a class="mobile-menu__link" href="#experience"><span class="mobile-menu__num" aria-hidden="true">03</span>Experience</a></li>
         <li><a class="mobile-menu__link" href="#gallery"><span class="mobile-menu__num" aria-hidden="true">04</span>Gallery</a></li>
         <li data-facilities-link><a class="mobile-menu__link" href="#facilities"><span class="mobile-menu__num" aria-hidden="true">05</span>Facilities</a></li>
-        <li><a class="mobile-menu__link" href="#contact"><span class="mobile-menu__num" aria-hidden="true">06</span>Contact</a></li>
+        <li><a class="mobile-menu__link" href="#attractions"><span class="mobile-menu__num" aria-hidden="true">06</span>Nearby</a></li>
+        <li><a class="mobile-menu__link" href="#contact"><span class="mobile-menu__num" aria-hidden="true">07</span>Contact</a></li>
       </ol>
     </nav>
     <div class="mobile-menu__footer">
@@ -511,7 +513,197 @@
       </div>
     </section>
 
-    <!-- ============ 08 · LOCATION ============ -->
+    <!-- ============ 08 · NEARBY ATTRACTIONS ============ -->
+    <section class="attractions section" id="attractions" data-nav-theme="light" data-nav-target="attractions" aria-labelledby="attractions-title">
+      <div class="container">
+        <header class="section-head">
+          <div class="section-head__main">
+            <p class="eyebrow eyebrow--deeper" data-reveal>Nearby Attractions</p>
+            <h2 class="section-title" id="attractions-title" data-reveal="lines">
+              <span class="line"><span class="line__inner">Temples, tides</span></span>
+              <span class="line"><span class="line__inner">and <em>timeless places.</em></span></span>
+            </h2>
+          </div>
+          <p class="section-head__text" data-reveal>From ancient temples and royal palaces to golden beaches, quiet backwaters and misty hills, the best of Trivandrum is yours to explore. Select a place to find out more on Google.</p>
+        </header>
+      </div>
+
+      <!-- Endless carousel. Each card is one <li>; js/script.js adds the moving copy. See README.md: Nearby attractions. -->
+      <div class="carousel" data-carousel data-reveal>
+        <div class="carousel__viewport" data-carousel-viewport>
+          <div class="carousel__track" data-carousel-track>
+            <ul class="carousel__list" data-carousel-list>
+              <li class="place" data-cursor="view" data-cursor-label="Explore">
+                <div class="place__media">
+                  <picture>
+                    <source type="image/webp" srcset="assets/images/attractions/padmanabhaswamy-temple-480.webp 480w, assets/images/attractions/padmanabhaswamy-temple-800.webp 800w" sizes="(min-width: 1422px) 21rem, (min-width: 534px) calc(13rem + 9vw), 16rem">
+                    <img src="assets/images/attractions/padmanabhaswamy-temple-800.jpg" srcset="assets/images/attractions/padmanabhaswamy-temple-480.jpg 480w, assets/images/attractions/padmanabhaswamy-temple-800.jpg 800w" sizes="(min-width: 1422px) 21rem, (min-width: 534px) calc(13rem + 9vw), 16rem" width="800" height="1000" alt="The tiered, intricately carved gopuram of Sree Padmanabhaswamy Temple against a pale sky" loading="lazy" decoding="async">
+                  </picture>
+                  <span class="place__go" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
+                </div>
+                <div class="place__body">
+                  <p class="place__cat">Temple</p>
+                  <h3 class="place__title"><a class="place__link" href="https://www.google.com/search?q=Sree+Padmanabhaswamy+Temple+Thiruvananthapuram" target="_blank" rel="noopener">Sree Padmanabhaswamy Temple<span class="sr-only"> (opens Google search in a new tab)</span></a></h3>
+                  <p class="place__text">An iconic Dravidian-style temple to Lord Vishnu in East Fort, known for its grand gopuram. A strict dress code applies.</p>
+                </div>
+              </li>
+              <li class="place" data-cursor="view" data-cursor-label="Explore">
+                <div class="place__media">
+                  <picture>
+                    <source type="image/webp" srcset="assets/images/attractions/kovalam-beach-480.webp 480w, assets/images/attractions/kovalam-beach-800.webp 800w" sizes="(min-width: 1422px) 21rem, (min-width: 534px) calc(13rem + 9vw), 16rem">
+                    <img src="assets/images/attractions/kovalam-beach-800.jpg" srcset="assets/images/attractions/kovalam-beach-480.jpg 480w, assets/images/attractions/kovalam-beach-800.jpg 800w" sizes="(min-width: 1422px) 21rem, (min-width: 534px) calc(13rem + 9vw), 16rem" width="800" height="1000" alt="The red-and-white lighthouse on a palm-covered headland above the surf at Kovalam" loading="lazy" decoding="async">
+                  </picture>
+                  <span class="place__go" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
+                </div>
+                <div class="place__body">
+                  <p class="place__cat">Beach</p>
+                  <h3 class="place__title"><a class="place__link" href="https://www.google.com/search?q=Kovalam+Beach+Thiruvananthapuram" target="_blank" rel="noopener">Kovalam Beach<span class="sr-only"> (opens Google search in a new tab)</span></a></h3>
+                  <p class="place__text">Lighthouse, Hawah and Samudra beaches: palm-lined shores, glorious sunsets and water activities.</p>
+                </div>
+              </li>
+              <li class="place" data-cursor="view" data-cursor-label="Explore">
+                <div class="place__media">
+                  <picture>
+                    <source type="image/webp" srcset="assets/images/attractions/napier-museum-480.webp 480w, assets/images/attractions/napier-museum-800.webp 800w" sizes="(min-width: 1422px) 21rem, (min-width: 534px) calc(13rem + 9vw), 16rem">
+                    <img src="assets/images/attractions/napier-museum-800.jpg" srcset="assets/images/attractions/napier-museum-480.jpg 480w, assets/images/attractions/napier-museum-800.jpg 800w" sizes="(min-width: 1422px) 21rem, (min-width: 534px) calc(13rem + 9vw), 16rem" width="800" height="1000" alt="The Napier Museum’s red-and-white patterned façade and steep gabled roofs under a blue sky" loading="lazy" decoding="async">
+                  </picture>
+                  <span class="place__go" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
+                </div>
+                <div class="place__body">
+                  <p class="place__cat">Museum</p>
+                  <h3 class="place__title"><a class="place__link" href="https://www.google.com/search?q=Napier+Museum+Thiruvananthapuram" target="_blank" rel="noopener">Napier Museum<span class="sr-only"> (opens Google search in a new tab)</span></a></h3>
+                  <p class="place__text">A 19th-century Indo-Saracenic landmark housing historic art, bronze sculptures and traditional Kerala exhibits.</p>
+                </div>
+              </li>
+              <li class="place" data-cursor="view" data-cursor-label="Explore">
+                <div class="place__media">
+                  <picture>
+                    <source type="image/webp" srcset="assets/images/attractions/kuthiramalika-palace-480.webp 480w, assets/images/attractions/kuthiramalika-palace-800.webp 800w" sizes="(min-width: 1422px) 21rem, (min-width: 534px) calc(13rem + 9vw), 16rem">
+                    <img src="assets/images/attractions/kuthiramalika-palace-800.jpg" srcset="assets/images/attractions/kuthiramalika-palace-480.jpg 480w, assets/images/attractions/kuthiramalika-palace-800.jpg 800w" sizes="(min-width: 1422px) 21rem, (min-width: 534px) calc(13rem + 9vw), 16rem" width="800" height="1000" alt="Tiered terracotta-tiled roofs and timber eaves of Kuthiramalika Palace beside a flowering garden" loading="lazy" decoding="async">
+                  </picture>
+                  <span class="place__go" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
+                </div>
+                <div class="place__body">
+                  <p class="place__cat">Palace</p>
+                  <h3 class="place__title"><a class="place__link" href="https://www.google.com/search?q=Kuthiramalika+Palace+Thiruvananthapuram" target="_blank" rel="noopener">Kuthiramalika Palace<span class="sr-only"> (opens Google search in a new tab)</span></a></h3>
+                  <p class="place__text">Also called Puthenmalika, a traditional Kerala palace near East Fort, famed for its carved wooden horses and royal artefacts.</p>
+                </div>
+              </li>
+              <li class="place" data-cursor="view" data-cursor-label="Explore">
+                <div class="place__media">
+                  <picture>
+                    <source type="image/webp" srcset="assets/images/attractions/shanghumugham-beach-480.webp 480w, assets/images/attractions/shanghumugham-beach-800.webp 800w" sizes="(min-width: 1422px) 21rem, (min-width: 534px) calc(13rem + 9vw), 16rem">
+                    <img src="assets/images/attractions/shanghumugham-beach-800.jpg" srcset="assets/images/attractions/shanghumugham-beach-480.jpg 480w, assets/images/attractions/shanghumugham-beach-800.jpg 800w" sizes="(min-width: 1422px) 21rem, (min-width: 534px) calc(13rem + 9vw), 16rem" width="800" height="1000" alt="The giant white mermaid sculpture reclining on a seashell at Shanghumugham Beach" loading="lazy" decoding="async">
+                  </picture>
+                  <span class="place__go" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
+                </div>
+                <div class="place__body">
+                  <p class="place__cat">Beach</p>
+                  <h3 class="place__title"><a class="place__link" href="https://www.google.com/search?q=Shanghumugham+Beach+Thiruvananthapuram" target="_blank" rel="noopener">Shanghumugham Beach<span class="sr-only"> (opens Google search in a new tab)</span></a></h3>
+                  <p class="place__text">A popular city beach known for its sunset views, open sands and the Jalakanyaka mermaid sculpture.</p>
+                </div>
+              </li>
+              <li class="place" data-cursor="view" data-cursor-label="Explore">
+                <div class="place__media">
+                  <picture>
+                    <source type="image/webp" srcset="assets/images/attractions/ponmudi-480.webp 480w, assets/images/attractions/ponmudi-800.webp 800w" sizes="(min-width: 1422px) 21rem, (min-width: 534px) calc(13rem + 9vw), 16rem">
+                    <img src="assets/images/attractions/ponmudi-800.jpg" srcset="assets/images/attractions/ponmudi-480.jpg 480w, assets/images/attractions/ponmudi-800.jpg 800w" sizes="(min-width: 1422px) 21rem, (min-width: 534px) calc(13rem + 9vw), 16rem" width="800" height="1000" alt="Two visitors on a rocky outcrop at Ponmudi, looking out over layers of blue hills" loading="lazy" decoding="async">
+                  </picture>
+                  <span class="place__go" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
+                </div>
+                <div class="place__body">
+                  <p class="place__cat">Hill station</p>
+                  <h3 class="place__title"><a class="place__link" href="https://www.google.com/search?q=Ponmudi+hill+station+Kerala" target="_blank" rel="noopener">Ponmudi<span class="sr-only"> (opens Google search in a new tab)</span></a></h3>
+                  <p class="place__text">A scenic Western Ghats hill station with winding roads, cool mountain air and sweeping valley views.</p>
+                </div>
+              </li>
+              <li class="place" data-cursor="view" data-cursor-label="Explore">
+                <div class="place__media">
+                  <picture>
+                    <source type="image/webp" srcset="assets/images/attractions/poovar-island-480.webp 480w, assets/images/attractions/poovar-island-800.webp 800w" sizes="(min-width: 1422px) 21rem, (min-width: 534px) calc(13rem + 9vw), 16rem">
+                    <img src="assets/images/attractions/poovar-island-800.jpg" srcset="assets/images/attractions/poovar-island-480.jpg 480w, assets/images/attractions/poovar-island-800.jpg 800w" sizes="(min-width: 1422px) 21rem, (min-width: 534px) calc(13rem + 9vw), 16rem" width="800" height="1000" alt="A canopied boat carrying visitors along a palm-fringed backwater at Poovar" loading="lazy" decoding="async">
+                  </picture>
+                  <span class="place__go" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
+                </div>
+                <div class="place__body">
+                  <p class="place__cat">Backwaters</p>
+                  <h3 class="place__title"><a class="place__link" href="https://www.google.com/search?q=Poovar+Island+Kerala" target="_blank" rel="noopener">Poovar Island<span class="sr-only"> (opens Google search in a new tab)</span></a></h3>
+                  <p class="place__text">A backwater and coastal getaway south of the city, reached by boat through calm waterways and palm groves.</p>
+                </div>
+              </li>
+              <li class="place" data-cursor="view" data-cursor-label="Explore">
+                <div class="place__media">
+                  <picture>
+                    <source type="image/webp" srcset="assets/images/attractions/kanakakunnu-palace-480.webp 480w, assets/images/attractions/kanakakunnu-palace-800.webp 800w" sizes="(min-width: 1422px) 21rem, (min-width: 534px) calc(13rem + 9vw), 16rem">
+                    <img src="assets/images/attractions/kanakakunnu-palace-800.jpg" srcset="assets/images/attractions/kanakakunnu-palace-480.jpg 480w, assets/images/attractions/kanakakunnu-palace-800.jpg 800w" sizes="(min-width: 1422px) 21rem, (min-width: 534px) calc(13rem + 9vw), 16rem" width="800" height="1000" alt="Kanakakunnu Palace: red walls, arched windows, a tiled roof and a slender turret" loading="lazy" decoding="async">
+                  </picture>
+                  <span class="place__go" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
+                </div>
+                <div class="place__body">
+                  <p class="place__cat">Palace</p>
+                  <h3 class="place__title"><a class="place__link" href="https://www.google.com/search?q=Kanakakunnu+Palace+Thiruvananthapuram" target="_blank" rel="noopener">Kanakakunnu Palace<span class="sr-only"> (opens Google search in a new tab)</span></a></h3>
+                  <p class="place__text">A historic palace in manicured grounds that hosts cultural programmes, exhibitions and festivals.</p>
+                </div>
+              </li>
+              <li class="place" data-cursor="view" data-cursor-label="Explore">
+                <div class="place__media">
+                  <picture>
+                    <source type="image/webp" srcset="assets/images/attractions/neyyar-wildlife-sanctuary-480.webp 480w, assets/images/attractions/neyyar-wildlife-sanctuary-800.webp 800w" sizes="(min-width: 1422px) 21rem, (min-width: 534px) calc(13rem + 9vw), 16rem">
+                    <img src="assets/images/attractions/neyyar-wildlife-sanctuary-800.jpg" srcset="assets/images/attractions/neyyar-wildlife-sanctuary-480.jpg 480w, assets/images/attractions/neyyar-wildlife-sanctuary-800.jpg 800w" sizes="(min-width: 1422px) 21rem, (min-width: 534px) calc(13rem + 9vw), 16rem" width="800" height="1000" alt="The Neyyar reservoir, with forested hills and white clouds beyond" loading="lazy" decoding="async">
+                  </picture>
+                  <span class="place__go" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
+                </div>
+                <div class="place__body">
+                  <p class="place__cat">Wildlife</p>
+                  <h3 class="place__title"><a class="place__link" href="https://www.google.com/search?q=Neyyar+Wildlife+Sanctuary+Kerala" target="_blank" rel="noopener">Neyyar Wildlife Sanctuary<span class="sr-only"> (opens Google search in a new tab)</span></a></h3>
+                  <p class="place__text">A nature reserve around Neyyar Dam, with boating, forest trails and wildlife spotting in the foothills.</p>
+                </div>
+              </li>
+              <li class="place" data-cursor="view" data-cursor-label="Explore">
+                <div class="place__media">
+                  <picture>
+                    <source type="image/webp" srcset="assets/images/attractions/veli-tourist-village-480.webp 480w, assets/images/attractions/veli-tourist-village-800.webp 800w" sizes="(min-width: 1422px) 21rem, (min-width: 534px) calc(13rem + 9vw), 16rem">
+                    <img src="assets/images/attractions/veli-tourist-village-800.jpg" srcset="assets/images/attractions/veli-tourist-village-480.jpg 480w, assets/images/attractions/veli-tourist-village-800.jpg 800w" sizes="(min-width: 1422px) 21rem, (min-width: 534px) calc(13rem + 9vw), 16rem" width="800" height="1000" alt="Sunset over Veli Lake, with palms silhouetted along the far shore" loading="lazy" decoding="async">
+                  </picture>
+                  <span class="place__go" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
+                </div>
+                <div class="place__body">
+                  <p class="place__cat">Lakeside</p>
+                  <h3 class="place__title"><a class="place__link" href="https://www.google.com/search?q=Veli+Tourist+Village+Thiruvananthapuram" target="_blank" rel="noopener">Veli Tourist Village<span class="sr-only"> (opens Google search in a new tab)</span></a></h3>
+                  <p class="place__text">A family-friendly spot where Veli Lake meets the Arabian Sea, with gardens, bridges and boating.</p>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="container carousel__controls">
+          <button class="carousel__toggle" type="button" data-carousel-toggle hidden>
+            <svg class="carousel__icon carousel__icon--pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6v12M15 6v12"/></svg>
+            <svg class="carousel__icon carousel__icon--play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13l10.5-6.5Z"/></svg>
+            <span data-carousel-toggle-label>Pause</span><span class="sr-only"> the attractions carousel</span>
+          </button>
+          <details class="carousel__credits">
+            <summary>Photo credits</summary>
+            <p>Photographs from Wikimedia Commons, cropped to fit:</p>
+            <ul>
+              <li>Sree Padmanabhaswamy Temple: <a href="https://commons.wikimedia.org/wiki/File:Padmanabhaswamy_Temple_Gopuram,_eastern_view.JPG" target="_blank" rel="noopener">Aravind Sivaraj</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a></li>
+              <li>Kovalam Beach: <a href="https://commons.wikimedia.org/wiki/File:Lighthouse_at_Kovalam_Beach,_Thiruvananthapuram.jpg" target="_blank" rel="noopener">Amitbalani</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0</a></li>
+              <li>Napier Museum: <a href="https://commons.wikimedia.org/wiki/File:The_Napier_Museum_of_Thiruvananthapuram,_Kerala_03.jpg" target="_blank" rel="noopener">Shagil Kannur</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></li>
+              <li>Kuthiramalika Palace: <a href="https://commons.wikimedia.org/wiki/File:Palace001.jpg" target="_blank" rel="noopener">Gausanchennai</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></li>
+              <li>Shanghumugham Beach: <a href="https://commons.wikimedia.org/wiki/File:Sagarakanyaka_(The_Mermaid)_1990_Concrete,_Shankumugham_Beach,_Thiruvananthapuram_by_Kanayi_Kunhiraman_04.jpg" target="_blank" rel="noopener">Navaneeth Krishnan S</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></li>
+              <li>Ponmudi: <a href="https://commons.wikimedia.org/wiki/File:Ponmudi,_kerala_India.jpg" target="_blank" rel="noopener">Sujithshivam511</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></li>
+              <li>Poovar Island: <a href="https://commons.wikimedia.org/wiki/File:Poovar_backwaters_boat_ride,_Kerala,_India.jpg" target="_blank" rel="noopener">Arindambasu2</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></li>
+              <li>Kanakakunnu Palace: <a href="https://commons.wikimedia.org/wiki/File:Kanakakkunnu-palace-trivandrum.jpg" target="_blank" rel="noopener">Jkurkure</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></li>
+              <li>Neyyar Wildlife Sanctuary: <a href="https://commons.wikimedia.org/wiki/File:Neyyar_dam_reservoir_1.jpg" target="_blank" rel="noopener">JVN5871</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></li>
+              <li>Veli Tourist Village: <a href="https://commons.wikimedia.org/wiki/File:Sunset_at_Veli_Lake.jpg" target="_blank" rel="noopener">Aravind Sivaraj</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a></li>
+            </ul>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 09 · LOCATION ============ -->
     <section class="location section" id="location" data-nav-theme="light" data-nav-target="contact" aria-labelledby="location-title">
       <div class="container location__grid">
         <div class="location__info">
@@ -558,7 +750,7 @@
       </div>
     </section>
 
-    <!-- ============ 09 · BOOKING ENQUIRY ============ -->
+    <!-- ============ 10 · BOOKING ENQUIRY ============ -->
     <section class="booking section section--dark" id="contact" data-nav-theme="dark" data-nav-target="contact" aria-labelledby="booking-title">
       <div class="container booking__grid">
         <div class="booking__intro">
@@ -613,6 +805,35 @@
                 <p class="field__hint" id="f-checkout-hint" data-nights></p>
                 <p class="field__error" id="f-checkout-error"></p>
               </div>
+              <fieldset class="field field--full choice" id="f-room" aria-describedby="f-room-error" data-room-group>
+                <legend class="field__label">Room <span class="field__req" aria-hidden="true">*</span></legend>
+                <div class="choice__options">
+                  <label class="choice__option">
+                    <input class="choice__input" type="radio" name="room" value="single" required>
+                    <span class="choice__box">Single room</span>
+                  </label>
+                  <label class="choice__option">
+                    <input class="choice__input" type="radio" name="room" value="double" required>
+                    <span class="choice__box">Double room</span>
+                  </label>
+                  <label class="choice__option">
+                    <input class="choice__input" type="radio" name="room" value="whole" required>
+                    <span class="choice__box">Whole property</span>
+                  </label>
+                </div>
+                <p class="field__error" id="f-room-error"></p>
+              </fieldset>
+              <!-- Shown for single or double rooms. To change the maximum, add or remove options here. -->
+              <fieldset class="field field--full choice" id="f-rooms" aria-describedby="f-rooms-error" data-room-count hidden>
+                <legend class="field__label"><span data-room-count-label>Number of rooms</span> <span class="field__req" aria-hidden="true">*</span></legend>
+                <div class="choice__options choice__options--count">
+                  <label class="choice__option"><input class="choice__input" type="radio" name="rooms" value="1"><span class="choice__box">1</span></label>
+                  <label class="choice__option"><input class="choice__input" type="radio" name="rooms" value="2"><span class="choice__box">2</span></label>
+                  <label class="choice__option"><input class="choice__input" type="radio" name="rooms" value="3"><span class="choice__box">3</span></label>
+                  <label class="choice__option"><input class="choice__input" type="radio" name="rooms" value="4"><span class="choice__box">4</span></label>
+                </div>
+                <p class="field__error" id="f-rooms-error"></p>
+              </fieldset>
               <div class="field">
                 <label class="field__label" for="f-guests">Number of guests <span class="field__req" aria-hidden="true">*</span></label>
                 <select class="field__input field__select" id="f-guests" name="guests" required aria-describedby="f-guests-error">
@@ -652,7 +873,7 @@
     </section>
   </main>
 
-  <!-- ============ 10 · FOOTER ============ -->
+  <!-- ============ 11 · FOOTER ============ -->
   <footer class="site-footer" data-nav-theme="dark" data-nav-target="contact">
     <div class="kasavu-band" aria-hidden="true" data-reveal="line"></div>
     <div class="container">
@@ -677,6 +898,7 @@
             <li><a href="#experience">Experience</a></li>
             <li><a href="#gallery">Gallery</a></li>
             <li data-facilities-link><a href="#facilities">Facilities</a></li>
+            <li><a href="#attractions">Nearby Attractions</a></li>
             <li><a href="#location">Location</a></li>
             <li><a href="#contact">Enquire</a></li>
           </ul>
@@ -752,6 +974,6 @@
 
   <!-- After editing css/style.css, js/config.js or js/script.js, raise the ?v= number so visitors get the new file (see README: Caching). -->
   <script src="js/config.js?v=1" defer></script>
-  <script src="js/script.js?v=2" defer></script>
+  <script src="js/script.js?v=4" defer></script>
 </body>
 </html>

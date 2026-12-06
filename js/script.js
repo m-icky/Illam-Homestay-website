@@ -781,7 +781,273 @@
   }
 
   /* ------------------------------------------------------------------
-     12. Custom cursor (desktop with a mouse; never on touch devices)
+     12. Nearby attractions: an endless carousel
+         It drifts slowly and stops on hover, on keyboard focus and with
+         the Pause button. It can also be dragged, swiped or scrolled
+         sideways. Without JavaScript, or when reduced motion is requested,
+         it stays a plain row that scrolls natively.
+     ------------------------------------------------------------------ */
+  function initCarousel() {
+    const carousel = $('[data-carousel]');
+    if (!carousel || reducedMotion.matches) return;
+
+    const viewport = $('[data-carousel-viewport]', carousel);
+    const track = $('[data-carousel-track]', carousel);
+    const list = $('[data-carousel-list]', carousel);
+    const toggle = $('[data-carousel-toggle]', carousel);
+    const toggleLabel = toggle && $('[data-carousel-toggle-label]', toggle);
+    if (!viewport || !track || !list || list.children.length < 2) return;
+
+    // A second copy of the list makes the loop seamless. It is hidden from
+    // screen readers and the tab order, but its cards stay clickable.
+    const copy = list.cloneNode(true);
+    copy.removeAttribute('data-carousel-list');
+    copy.setAttribute('aria-hidden', 'true');
+    $$('a', copy).forEach((link) => link.setAttribute('tabindex', '-1'));
+    $$('[id]', copy).forEach((node) => node.removeAttribute('id'));
+    track.append(copy);
+    carousel.classList.add('is-enhanced');
+
+    const SPEED = 0.032;  // drift speed in px per ms (about 32px a second)
+    let x = 0;            // how far the track has moved left, in px
+    let span = 0;         // width of one copy of the list, in px
+    let gap = 0;          // space between cards, in px
+    let speed = 0;        // current drift speed; eases in and out
+    let velocity = 0;     // momentum left over from a swipe, in px per ms
+    let target = null;    // offset to glide to when a card receives keyboard focus
+    let frame = 0;
+    let last = 0;
+    const state = { visible: false, hover: false, focus: false, paused: false, dragging: false, resting: false };
+
+    const drifting = () => state.visible && !state.hover && !state.focus && !state.paused
+      && !state.dragging && !state.resting && !reducedMotion.matches;
+    const busy = () => drifting() || speed > 0 || velocity !== 0 || target !== null;
+    const isKeyboardFocus = (node) => {
+      try { return node.matches(':focus-visible'); } catch (_) { return true; }
+    };
+
+    const setFocus = (focused) => {
+      state.focus = focused;
+      carousel.classList.toggle('is-focused', focused);
+    };
+
+    const render = () => {
+      // Stay within one copy of the list, except while a focused card has to stay in view
+      if (span && !state.focus) x = ((x % span) + span) % span;
+      track.style.transform = `translate3d(${(-x).toFixed(2)}px, 0, 0)`;
+    };
+
+    // The animation loop runs only while something is moving, then stops.
+    const tick = (now) => {
+      const dt = Math.min(now - last, 50);
+      last = now;
+      if (target !== null) {
+        x += (target - x) * Math.min(1, dt / 110);
+        if (Math.abs(target - x) < 0.5) { x = target; target = null; }
+      } else if (velocity) {
+        x += velocity * dt;
+        velocity *= 0.996 ** dt;
+        if (Math.abs(velocity) < 0.02) velocity = 0;
+      }
+      const goal = drifting() ? SPEED : 0;
+      speed += (goal - speed) * Math.min(1, dt / 220);
+      if (!goal && speed < 0.001) speed = 0;
+      x += speed * dt;
+      render();
+      frame = busy() ? window.requestAnimationFrame(tick) : 0;
+    };
+
+    const start = () => {
+      if (frame || !busy()) return;
+      last = performance.now();
+      frame = window.requestAnimationFrame(tick);
+    };
+
+    const measure = () => {
+      const progress = span ? x / span : null;
+      gap = parseFloat(getComputedStyle(list).columnGap) || 0;
+      span = list.getBoundingClientRect().width;
+      if (progress === null) {
+        // Begin with a card lined up under the heading and the previous one peeking in
+        const heading = $('.container', carousel.closest('section') || document);
+        const edge = heading ? heading.getBoundingClientRect().left - viewport.getBoundingClientRect().left : 0;
+        x = span - edge;
+      } else {
+        x = progress * span;
+      }
+      render();
+    };
+
+    /* Hover (mouse only) */
+    viewport.addEventListener('pointerenter', (event) => {
+      if (event.pointerType === 'mouse') state.hover = true;
+    });
+    viewport.addEventListener('pointerleave', (event) => {
+      if (event.pointerType !== 'mouse') return;
+      state.hover = false;
+      start();
+    });
+
+    /* Keyboard: stop, and glide the focused card fully into view */
+    list.addEventListener('focusin', (event) => {
+      const card = event.target.closest('.place');
+      if (!card || !isKeyboardFocus(event.target)) return;
+      setFocus(true);
+      speed = 0;
+      velocity = 0;
+      viewport.scrollLeft = 0;
+      const view = viewport.getBoundingClientRect();
+      const box = card.getBoundingClientRect();
+      const pos = box.left - view.left + x;                          // the card's place on the track
+      const hi = pos - gap;                                           // card at the left edge
+      const lo = Math.min(hi, pos + box.width + gap - view.width);    // card at the right edge
+      const clamp = (value) => Math.min(Math.max(value, lo), hi);
+      // The strip repeats, so start from whichever identical-looking offset is nearest
+      let from = x;
+      [x - span, x + span].forEach((option) => {
+        if (option < -gap || option > 2 * span - view.width) return;
+        if (Math.abs(clamp(option) - option) < Math.abs(clamp(from) - from)) from = option;
+      });
+      x = from;
+      if (clamp(x) !== x) target = clamp(x);
+      render();
+      start();
+    });
+    list.addEventListener('focusout', (event) => {
+      if (list.contains(event.relatedTarget)) return;
+      setFocus(false);
+      start();
+    });
+
+    /* Drag with the mouse, swipe on touch screens */
+    let drag = null;
+    let suppressClick = false;
+    let restTimer = 0;
+
+    viewport.addEventListener('pointerdown', (event) => {
+      if (drag || (event.pointerType === 'mouse' && event.button !== 0)) return;
+      suppressClick = false;
+      velocity = 0;
+      target = null;
+      drag = { id: event.pointerId, type: event.pointerType, startX: event.clientX, lastX: event.clientX, moved: false, samples: [] };
+      // A finger on the strip holds it still, so a tap lands on the card it was aimed at
+      if (event.pointerType !== 'mouse') { state.dragging = true; speed = 0; }
+    });
+    viewport.addEventListener('pointermove', (event) => {
+      if (!drag || event.pointerId !== drag.id) return;
+      if (!drag.moved) {
+        if (Math.abs(event.clientX - drag.startX) < 6) return;
+        drag.moved = true;
+        state.dragging = true;
+        setFocus(false);
+        speed = 0;
+        carousel.classList.add('is-dragging');
+        try { viewport.setPointerCapture(event.pointerId); } catch (_) { /* pointer already released */ }
+      }
+      x -= event.clientX - drag.lastX;
+      drag.lastX = event.clientX;
+      drag.samples.push({ x: event.clientX, t: event.timeStamp });
+      if (drag.samples.length > 12) drag.samples.shift();
+      render();
+    });
+    // How fast the pointer was moving over its last ~100ms, in px per ms (positive = towards the left)
+    const flickSpeed = (now) => {
+      const recent = drag.samples.filter((sample) => now - sample.t <= 100);
+      if (recent.length < 2) return 0;
+      const first = recent[0];
+      const lastSample = recent[recent.length - 1];
+      const v = (first.x - lastSample.x) / Math.max(32, lastSample.t - first.t);
+      return Math.max(-2.5, Math.min(2.5, v));
+    };
+    const endDrag = (event) => {
+      if (!drag || event.pointerId !== drag.id) return;
+      if (drag.moved) {
+        suppressClick = true;
+        carousel.classList.remove('is-dragging');
+        velocity = flickSpeed(event.timeStamp); // a quick flick carries on for a moment
+      }
+      if (drag.type !== 'mouse') {
+        // Give touch users a moment before the drift resumes
+        state.resting = true;
+        window.clearTimeout(restTimer);
+        restTimer = window.setTimeout(() => { state.resting = false; start(); }, 2500);
+      }
+      state.dragging = false;
+      drag = null;
+      start();
+    };
+    viewport.addEventListener('pointerup', endDrag);
+    viewport.addEventListener('pointercancel', endDrag);
+    // Only our own capture ending counts: on touch screens the card first touched holds an implicit
+    // capture, and handing it to the viewport fires a (bubbling) lostpointercapture on that card.
+    viewport.addEventListener('lostpointercapture', (event) => { if (event.target === viewport) endDrag(event); });
+    // A drag must not also open the card it ended on
+    viewport.addEventListener('click', (event) => {
+      if (!suppressClick) return;
+      suppressClick = false;
+      event.preventDefault();
+      event.stopPropagation();
+    }, true);
+    viewport.addEventListener('dragstart', (event) => event.preventDefault());
+
+    /* Sideways trackpad scrolling, or Shift + mouse wheel */
+    viewport.addEventListener('wheel', (event) => {
+      if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
+      event.preventDefault();
+      setFocus(false);
+      velocity = 0;
+      target = null;
+      x += event.deltaX * (event.deltaMode === 1 ? 16 : 1);
+      render();
+    }, { passive: false });
+
+    // The strip is moved with transforms only; undo any scrolling a browser does on focus
+    viewport.addEventListener('scroll', () => { if (viewport.scrollLeft) viewport.scrollLeft = 0; }, { passive: true });
+
+    /* Pause / Play button */
+    if (toggle) {
+      toggle.hidden = false;
+      toggle.addEventListener('click', () => {
+        state.paused = !state.paused;
+        carousel.classList.toggle('is-paused', state.paused);
+        if (toggleLabel) toggleLabel.textContent = state.paused ? 'Play' : 'Pause';
+        start();
+      });
+    }
+
+    /* Move only while on screen */
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([entry]) => {
+        state.visible = entry.isIntersecting;
+        start();
+      }).observe(viewport);
+
+      // Cards outside the strip are clipped, so native lazy loading would fetch each photo
+      // only as it slides in. Load them all shortly before the section comes into view instead.
+      const images = $$('img', track);
+      const preload = new IntersectionObserver((entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        preload.disconnect();
+        images.forEach((img) => { img.loading = 'eager'; });
+      }, { rootMargin: '600px 0px' });
+      preload.observe(carousel);
+    } else {
+      state.visible = true;
+    }
+
+    let resizeFrame = 0;
+    window.addEventListener('resize', () => {
+      window.cancelAnimationFrame(resizeFrame);
+      resizeFrame = window.requestAnimationFrame(measure);
+    }, { passive: true });
+    onMediaChange(reducedMotion, start);
+
+    measure();
+    start();
+  }
+
+  /* ------------------------------------------------------------------
+     13. Custom cursor (desktop with a mouse; never on touch devices)
      ------------------------------------------------------------------ */
   function initCursor() {
     const cursor = $('[data-cursor-root]');
@@ -793,6 +1059,7 @@
 
     const dot = $('.cursor__dot', cursor);
     const ring = $('.cursor__ring', cursor);
+    const label = $('.cursor__label', cursor);
     let mouseX = -100;
     let mouseY = -100;
     let ringX = -100;
@@ -830,6 +1097,7 @@
       const field = target.closest('input, textarea, select, iframe');
       const view = !field && target.closest('[data-cursor="view"]');
       const link = !field && !view && target.closest('a[href], button, [role="button"], label, summary');
+      if (view && label) label.textContent = view.dataset.cursorLabel || 'View';
       cursor.classList.toggle('is-hidden', Boolean(field));
       cursor.classList.toggle('is-view', Boolean(view));
       cursor.classList.toggle('is-link', Boolean(link));
@@ -862,7 +1130,7 @@
   }
 
   /* ------------------------------------------------------------------
-     13. Booking enquiry form → WhatsApp (or email) message
+     14. Booking enquiry form → WhatsApp (or email) message
      ------------------------------------------------------------------ */
   function initEnquiryForm() {
     const form = $('#enquiry-form');
@@ -959,6 +1227,51 @@
       return !message;
     };
 
+    // Room choice: single or double rooms (with a count of 1–4), or the whole property
+    const roomInputs = $$('input[name="room"]', form);
+    const countInputs = $$('input[name="rooms"]', form);
+    const countLabel = $('[data-room-count-label]', form);
+    const checkedValue = (inputs) => (inputs.find((input) => input.checked) || {}).value || '';
+    const needsCount = () => ['single', 'double'].includes(checkedValue(roomInputs));
+
+    const groups = {
+      room: {
+        node: $('[data-room-group]', form),
+        inputs: roomInputs,
+        rule: () => (checkedValue(roomInputs) ? '' : 'Please choose a single room, a double room or the whole property.'),
+      },
+      rooms: {
+        node: $('[data-room-count]', form),
+        inputs: countInputs,
+        rule: () => (!needsCount() || checkedValue(countInputs) ? '' : 'Please choose how many rooms you need.'),
+      },
+    };
+
+    const validateGroup = (name) => {
+      const group = groups[name];
+      if (!group.node) return true;
+      const message = group.rule();
+      group.node.classList.toggle('is-invalid', Boolean(message));
+      group.inputs.forEach((input) => input.setAttribute('aria-invalid', message ? 'true' : 'false'));
+      const error = document.getElementById(`${group.node.id}-error`);
+      if (error) error.textContent = message;
+      return !message;
+    };
+
+    const updateRoomCount = () => {
+      const type = checkedValue(roomInputs);
+      const show = type === 'single' || type === 'double';
+      if (groups.rooms.node) groups.rooms.node.hidden = !show;
+      if (show) {
+        if (countLabel) countLabel.textContent = `Number of ${type} rooms`;
+        if (!checkedValue(countInputs) && countInputs[0]) countInputs[0].checked = true; // start at 1
+      }
+      validateGroup('rooms');
+      if (groups.room.node && groups.room.node.classList.contains('is-invalid')) validateGroup('room');
+    };
+    roomInputs.forEach((input) => input.addEventListener('change', updateRoomCount));
+    countInputs.forEach((input) => input.addEventListener('change', () => validateGroup('rooms')));
+
     const updateNights = () => {
       const a = fromISO(fields.checkin.value);
       const b = fromISO(fields.checkout.value);
@@ -1008,6 +1321,8 @@
       const checkout = fromISO(fields.checkout.value);
       const nights = nightsBetween(checkin, checkout);
       const guests = fields.guests.value;
+      const roomType = checkedValue(roomInputs);
+      const roomCount = Number(checkedValue(countInputs)) || 1;
       const lines = [
         '*Booking enquiry: Illam Homestay*',
         '',
@@ -1015,6 +1330,7 @@
         `Phone: ${fields.phone.value.trim()}`,
         `Check-in: ${formatDate(checkin)}`,
         `Check-out: ${formatDate(checkout)} (${nights} night${nights === 1 ? '' : 's'})`,
+        roomType === 'whole' ? 'Room: Whole property' : `Rooms: ${roomCount} ${roomType} room${roomCount === 1 ? '' : 's'}`,
         `Guests: ${/^\d+$/.test(guests) ? guests : guests.toLowerCase()}`,
       ];
       const note = fields.message.value.trim();
@@ -1026,13 +1342,17 @@
     form.addEventListener('submit', (event) => {
       event.preventDefault();
 
-      const invalid = Object.keys(fields).filter((name) => !validate(name));
+      // In page order, so focus goes to the first problem
+      const order = ['name', 'phone', 'checkin', 'checkout', 'room', 'rooms', 'guests', 'message'];
+      const invalid = order.filter((name) => !(groups[name] ? validateGroup(name) : validate(name)));
       if (invalid.length || !form.checkValidity()) {
         const count = invalid.length;
         showStatus('error', [count > 1
           ? `Please check the ${count} highlighted fields and try again.`
           : 'Please check the highlighted field and try again.']);
-        fields[invalid[0] || 'name'].focus();
+        const first = invalid[0] || 'name';
+        const target = groups[first] ? (groups[first].inputs.find((input) => input.checked) || groups[first].inputs[0]) : fields[first];
+        target.focus();
         return;
       }
 
@@ -1089,6 +1409,7 @@
     initParallax,
     initHeroMotion,
     initLightbox,
+    initCarousel,
     initCursor,
     initEnquiryForm,
   ].forEach(run);
