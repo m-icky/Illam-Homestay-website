@@ -301,7 +301,7 @@ The recommended policy:
 | Files | Cache-Control | Why |
 | --- | --- | --- |
 | HTML pages (`/`, `index.html`, `rooms/…/`, `nearby-attractions/`) | `no-cache` | Visitors always get the latest page, which points to the latest CSS and JS. |
-| `css/*`, `js/*` | `public, max-age=31536000, immutable` | Safe because every page references them as `style.css?v=17` and so on. **Raise the `?v=` number whenever you edit one of these files**, including `config.js`. Do it in all five pages: `index.html`, the three room pages and the Nearby Attractions page. |
+| `css/*`, `js/*` | `public, max-age=31536000, immutable` | Safe because every page references them as `style.css?v=21` and so on. **Raise the `?v=` number whenever you edit one of these files**, including `config.js`. Do it in all five pages: `index.html`, the three room pages and the Nearby Attractions page. |
 | `assets/*`, `favicon.ico` | `public, max-age=31536000, immutable` | Images and fonts. If you replace an image, give it a new file name. |
 | `robots.txt`, `sitemap.xml`, `site.webmanifest` | `public, max-age=86400` | |
 
@@ -387,7 +387,13 @@ What is built in, so it isn't undone by accident during later edits:
   - Form errors are announced and linked to their fields.
   - The form result is read out through a live region.
 - **Reduced motion.** If the visitor's device asks for less motion, the intro curtain, the hero's slow background zoom, the light running around the logo, parallax, reveal animations and custom cursor are all switched off, and the Nearby attractions strip stands still as a row that scrolls sideways.
-- **Touch devices.** No custom cursor, no parallax, and gallery captions are always visible.
+- **Touch devices.** No custom cursor, no parallax, and gallery captions are always visible. Small text links (footer, breadcrumbs, the footer phone numbers) carry invisible padding, so each is at least 24px tall to tap.
+- **Screen sizes.** Every page was checked from 320px phones to 2560px displays, including landscape phones, with nothing running off the screen. A few layouts adjust on purpose:
+  - On phones narrower than 480px, the labels in the room pages' "At a glance" box sit above their values.
+  - On small laptops (1024–1279px), the Location and Booking labels sit above their values, and the room cards use a smaller number. The "At a glance" box stacks there too.
+  - The photo viewer trims its spacing on landscape phones so the photo can be larger.
+  - The email address can wrap only before the "@".
+  - No label is smaller than 11px.
 - **Without JavaScript.** All content is still visible, gallery photos open as plain image links, and the Nearby attractions cards form a row that scrolls sideways.
 - **Moving content.** The attractions strip stops on mouse hover and on keyboard focus, and has a visible Pause button. Its moving copy of the cards is hidden from screen readers and skipped by Tab, so each place is announced and reached only once.
 - **Performance.**

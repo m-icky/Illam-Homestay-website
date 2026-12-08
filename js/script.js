@@ -168,7 +168,12 @@
         rel: 'noopener',
         text: `${node.dataset.prefix || ''}${formatIntl(contact.whatsapp)}`,
       }, [newTabHint()]),
-      email: () => contact.email && el('a', { href: `mailto:${contact.email}`, text: contact.email }),
+      // <wbr> lets a long address wrap before the "@" on narrow screens, not mid-word.
+      email: () => {
+        if (!contact.email) return null;
+        const at = contact.email.indexOf('@');
+        return el('a', { href: `mailto:${contact.email}` }, [contact.email.slice(0, at), el('wbr'), contact.email.slice(at)]);
+      },
       address: () => {
         if (!contact.hasAddress) return null;
         const fragment = document.createDocumentFragment();
