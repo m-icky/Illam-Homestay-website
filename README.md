@@ -1,11 +1,12 @@
 # Illam Homestay: website
 
-A single-page website for Illam Homestay. It is built with plain HTML, CSS and JavaScript: there are no frameworks, no build step and no server-side code. Booking enquiries go out by WhatsApp, phone or email, using details you set in one file.
+The website for Illam Homestay: a one-page homepage plus a page for each room and a Nearby Attractions guide. It is built with plain HTML, CSS and JavaScript: there are no frameworks, no build step and no server-side code. Booking enquiries go out by WhatsApp, phone or email, using details you set in one file.
 
 - [Preview it on your computer](#preview-it-on-your-computer)
 - [Before going live](#before-going-live)
 - [Editing your details: `js/config.js`](#editing-your-details-jsconfigjs)
 - [Setting the domain](#setting-the-domain)
+- [Rooms and tariff](#rooms-and-tariff)
 - [Photographs](#photographs)
 - [Nearby attractions](#nearby-attractions)
 - [Booking enquiry form](#booking-enquiry-form)
@@ -19,7 +20,12 @@ A single-page website for Illam Homestay. It is built with plain HTML, CSS and J
 
 ```
 illam-homestay/
-├── index.html            Page markup, meta tags, structured data
+├── index.html            Homepage markup, meta tags, structured data
+├── rooms/
+│   ├── illam-nila-non-ac-single-trivandrum/index.html       Room page: Illam Nila
+│   ├── illam-malar-ac-double-trivandrum/index.html          Room page: Illam Malar
+│   └── illam-tara-premium-ac-double-trivandrum/index.html   Room page: Illam Tara
+├── nearby-attractions/index.html   Guide to the ten places: timings, rules, distances
 ├── css/style.css         All styles (design tokens are CSS variables at the top)
 ├── js/config.js          ← YOUR DETAILS: contact, location, social, facilities
 ├── js/script.js          Behaviour: navigation, animations, gallery, lightbox, carousel, form
@@ -52,19 +58,22 @@ The intro curtain plays once per browser tab session. Open a new tab to see it a
 
 Work through this list. Every item is something only the owner can supply or confirm.
 
-- [ ] **Contact.** Set your WhatsApp number, phone and email in `js/config.js`. At least one of WhatsApp or email is needed for the enquiry form to send.
-- [ ] **Location.** Fill in the address and `mapsQuery`, or the latitude and longitude. Add an embed URL if you want the exact pin.
-- [ ] **Nearby places.** Add only places and distances you have checked yourself. Leave the list empty otherwise.
-- [ ] **Facilities.** Set `confirmed: true` on each facility that is accurate. Remove or reword the others.
+- [x] **Contact.** WhatsApp, both phone numbers and the email are set in `js/config.js`. The WhatsApp number is assumed to be the first phone number (+91 98470 82894). Check that it is the one that has WhatsApp.
+- [ ] **Location.** The address is filled in. The map currently points at Uppidamoodu Bridge, beside the house, because Google Maps doesn't know the residents' association. For an exact pin, add `latitude` / `longitude` or your Google Maps share link (`mapsLink`). Also check the landmark spelling: the room details say "Uppulamoodu"; the site uses "Uppidamoodu", the spelling Google Maps uses.
+- [ ] **Nearby places.** The four landmarks from the room details are listed, without distances. Add a distance only if you have measured it from the house.
+- [x] **Facilities.** All twelve facilities are confirmed. Nine come from the room details; fresh linen and towels, the dining area and the covered car porch were confirmed afterwards.
+- [ ] **Rooms and tariff.** Check the room names, prices and notes. See [Rooms and tariff](#rooms-and-tariff).
 - [ ] **Social.** Add full profile URLs, or leave them empty. Empty ones are hidden; nothing shows a dead icon.
-- [ ] **Domain.** Replace `https://www.example.com/` everywhere it appears. See [Setting the domain](#setting-the-domain).
+- [ ] **Domain.** Replace `https://www.example.com/` everywhere it appears, on all five pages. See [Setting the domain](#setting-the-domain).
 - [ ] **Switch off placeholders.** Set `showPlaceholders: false` in `js/config.js`.
 - [ ] **Test the form.** Send a test enquiry from a phone and check it arrives in your WhatsApp or email.
 - [ ] **Search engines.** After launch, submit `sitemap.xml` in Google Search Console. You may also want to create or claim a Google Business Profile.
 
 ## Editing your details: `js/config.js`
 
-This is the only file you need for day-to-day changes. Each setting has a comment beside it explaining what it does. After saving, raise the `?v=` number on the `config.js` line near the bottom of `index.html` (for example `?v=1` → `?v=2`). Otherwise returning visitors may keep seeing the old file. See [Caching](#hosting-caching-and-compression).
+This is the only file you need for contact details, location and facilities. Each setting has a comment beside it explaining what it does. The room pages and the Nearby Attractions page read it too, so a new phone number appears everywhere at once. (Room names and prices are not in this file. See [Rooms and tariff](#rooms-and-tariff).)
+
+After saving, raise the `?v=` number on the `config.js` line near the bottom of `index.html` and of the four inner pages (for example `?v=2` → `?v=3`). Otherwise returning visitors may keep seeing the old file. See [Caching](#caching).
 
 ### `showPlaceholders`
 
@@ -77,23 +86,24 @@ This is the only file you need for day-to-day changes. Each setting has a commen
 
 ```js
 contact: {
-  whatsapp: "91XXXXXXXXXX",     // digits only, with country code, no "+" or spaces
-  phone: "+91 XXXXX XXXXX",     // shown exactly as typed; the dial link is built from the digits
-  email: "stay@yourdomain.com",
+  whatsapp: "919847082894",                        // digits only, with country code, no "+" or spaces
+  phone: ["+91 98470 82894", "+91 95390 00641"],   // one number in quotes, or a list; shown exactly as typed
+  email: "illamhomestay2026@gmail.com",
 },
 ```
 
-- The WhatsApp number is the destination of the enquiry form, and it also feeds the WhatsApp links. If you leave it empty, the form falls back to email. If both are empty, the form shows a polite error instead of pretending to send.
+- The WhatsApp number is the destination of the enquiry form, and it also feeds the WhatsApp links, including the **WhatsApp us** button on each room page. If you leave it empty, the form falls back to email and those buttons are hidden. If both are empty, the form shows a polite error instead of pretending to send.
+- `phone` can be a single number (`"+91 98470 82894"`) or a list. Every number in a list is shown and can be tapped to call. The first one is the main number, used in the structured data for search engines.
 - Obvious typos are not shown: a WhatsApp number that isn't 8–15 digits, a phone number with fewer than 6 digits, or an email address without a valid form.
 
 ### `location`
 
-- `address` – fill in the parts that apply. Empty parts are skipped.
-- `mapsQuery` – what Google Maps should search for, for example `"Illam Homestay, <town>, Kerala"`. This drives the embedded map, **Get Directions** and **Open in Google Maps**.
+- `address` – fill in the parts that apply. Empty parts are skipped. `street` can be one line or a list of lines; each is shown on its own line. `landmark` (for example *Near Uppidamoodu Bridge*) is shown under the street and helps guests and taxi drivers.
+- `mapsQuery` – what Google Maps should search for, for example `"Illam Homestay, <town>, Kerala"`. This drives the embedded map, **Get Directions** and **Open in Google Maps**. It is set to Uppidamoodu Bridge for now; once the homestay has its own Google Business Profile, change it to `"Illam Homestay, Vanchiyoor, Thiruvananthapuram"`.
 - `latitude` / `longitude` – optional and more precise. When both are set, they replace `mapsQuery` for the map, directions and maps link, and are added to the structured data.
 - `mapsLink` – optional. Your own Google Maps share link (`https://maps.app.goo.gl/...`).
 - `mapEmbedUrl` – optional. The `src` from Google Maps → Share → *Embed a map*. It must start with `https://www.google.com/maps/embed`.
-- `nearby` – verified places only: `{ name: "Place", distance: "4 km" }`.
+- `nearby` – verified places only: `{ name: "Place", distance: "4 km" }`. The distance is optional.
 
 The map is loaded only when a visitor scrolls near it, so it doesn't slow down the first view.
 
@@ -107,14 +117,14 @@ Paste full profile URLs starting with `https://` (for example `https://www.insta
 { icon: "wifi", title: "Wi-Fi", description: "Complimentary Wi-Fi throughout the house.", confirmed: true },
 ```
 
-- The eight starting items are only what can be *seen* in the supplied photographs. They all start as `confirmed: false`.
+- All twelve items are `confirmed: true`. When you add a facility you aren't sure of yet, give it `confirmed: false`: while `showPlaceholders` is `true` it carries a "To be confirmed" tag, and a note appears under the grid.
 - Reorder the list to change the display order. Delete an item to remove it.
-- Available icons: `ac`, `linen`, `shower`, `hotwater`, `wardrobe`, `lounge`, `dining`, `parking`, `wifi`, `fan`, `kitchen`, `tv`, `breakfast`, `garden`, `power`, `key`, `leaf`.
+- Available icons: `ac`, `linen`, `shower`, `hotwater`, `wardrobe`, `lounge`, `dining`, `parking`, `wifi`, `fan`, `kitchen`, `tv`, `breakfast`, `garden`, `power`, `key`, `leaf`, `bed`, `kettle`.
 - Confirmed facilities are also listed for search engines, as `amenityFeature` in the structured data. Unconfirmed ones never are.
 
 ### What else reads from this file
 
-The page builds its contact details (header, menu, booking section, footer) and its search-engine data (the JSON-LD `LodgingBusiness` block) from `config.js`. You never need to copy a phone number or address into `index.html`.
+Every page builds its contact details (menu, booking section, footer) from `config.js`, and the homepage also builds its search-engine data (the JSON-LD `LodgingBusiness` block) from it. You never need to copy a phone number or address into the HTML.
 
 ## Setting the domain
 
@@ -123,11 +133,44 @@ Replace `https://www.example.com/` with the real address, including the trailing
 | File | Where |
 | --- | --- |
 | `index.html` | `<link rel="canonical">`, `og:url`, `og:image`, `twitter:image`, and the `url` / `logo` / `image` values in the structured-data block |
+| `rooms/*/index.html` (three files) | `<link rel="canonical">`, `og:url`, `og:image`, `twitter:image`, and every URL in the structured-data block |
+| `nearby-attractions/index.html` | the same as the room pages |
 | `js/config.js` | `site.url` |
 | `robots.txt` | the `Sitemap:` line |
-| `sitemap.xml` | every `<loc>`. Also update `<lastmod>` whenever the site changes. |
+| `sitemap.xml` | every `<loc>` and `<image:loc>`. Also update `<lastmod>` whenever the site changes. |
 
-Social networks need the absolute `og:image` URL to show the link preview, which is why it has to be the real domain.
+A find-and-replace across the whole folder for `https://www.example.com/` catches them all. Social networks need the absolute `og:image` URL to show the link preview, which is why it has to be the real domain.
+
+## Rooms and tariff
+
+The homepage's **Rooms & Tariff** section (`#rooms`) shows the three room types as cards, a band for booking the whole property, and short notes on long stays, the kitchen, extra guests and pets. Each card links to its own room page.
+
+| Room | Type | Tariff | Page |
+| --- | --- | --- | --- |
+| Illam Nila | Non-AC single | ₹1,500 a night | `rooms/illam-nila-non-ac-single-trivandrum/` |
+| Illam Malar | AC double | ₹2,500 a night | `rooms/illam-malar-ac-double-trivandrum/` |
+| Illam Tara | Premium AC double | ₹3,000 a night | `rooms/illam-tara-premium-ac-double-trivandrum/` |
+
+The room details say there are five rooms in all, but not how many of each type, so the site doesn't say either.
+
+The names Nila, Malar and Tara come from the headings in the room details. Some of the details' body text calls the double rooms *Tejas* and *Vaibhavam*; the site uses Malar and Tara throughout.
+
+Each room page has a description, who the room suits, highlights, an "At a glance" box, three questions and answers, links to the other rooms, an **Enquire about this room** button and a **WhatsApp us** button. **Enquire** opens the homepage form with that room already selected (see [Booking enquiry form](#booking-enquiry-form)). The room pages use the exterior photo for now. Photos of each room would make them stronger: add them to the room's `page-hero` and the "About" section, following the gallery photo pattern.
+
+### Changing a price
+
+A price is written in several places, because search engines read some and visitors read others. For a room, change it in:
+
+1. **`index.html`**, the room's `room-card__price` in `#rooms`;
+2. **`index.html`** `<head>`, the `description`, `og:description` and `twitter:description` if they mention the starting price, and `priceRange` in the structured data;
+3. **the room's page**: the `<title>`, `description`, `og:` and `twitter:` tags, the `"price"` in the structured data, the `page-hero__price`, the Tariff row under "At a glance", and any question or answer that gives the price (both in the page and in the `FAQPage` structured data);
+4. **the other two room pages**, where the room appears under "Other rooms".
+
+Searching the folder for the old amount (for example `1,500` and `1500`) finds every place. Keep the `<span class="currency">₹</span>` around the rupee sign in visible text: the site's fonts have no ₹ character, so it is drawn in the system font.
+
+### Renaming a room
+
+Search the whole folder for the old name and replace it. That covers the cards, the room pages, the form options (`data-room-name` and `.choice__name`) and the structured data. If you also want a new web address, rename the room's folder in `rooms/`, then update the links to it, its canonical and structured-data URLs, and `sitemap.xml`.
 
 ## Photographs
 
@@ -135,7 +178,7 @@ All photographs of the house are the property photos supplied for this project; 
 
 | Supplied file | Used as | Where |
 | --- | --- | --- |
-| `14.jpeg` | `hero-image`, `exterior-entrance`, `exterior-roofline` (crop), `og-image` (crop) | Hero, gallery, Experience "Heritage" card, link previews |
+| `14.jpeg` | `hero-image`, `exterior-entrance`, `exterior-roofline` (crop), `og-image` (crop) | Hero, gallery, Experience "Heritage" card, room page headers, link previews |
 | `13.jpeg` | `bedroom-lattice-windows` | Gallery, Unwind background |
 | `11.jpeg` | `living-room-seating` | Gallery |
 | `6.jpeg` | `living-room-garden-window` | Gallery, Experience card |
@@ -174,7 +217,7 @@ The desktop layout is a hand-composed mosaic tuned for **exactly 13 photos**: se
 
 ## Nearby attractions
 
-The **Nearby Attractions** section, between "Slow Down. Breathe." and Location, shows ten places around Trivandrum as cards in an endless, slowly drifting strip.
+The **Nearby Attractions** section, between "Slow Down. Breathe." and Location, shows ten places around Trivandrum as cards in an endless, slowly drifting strip. They run in the order of the hosts' list: Sree Padmanabhaswamy Temple, Kuthiramalika Palace, Napier Museum, Kanakakkunnu Palace, Shankhumugham Beach, Veli Tourist Village, Kovalam Beach, Poovar Island, Neyyar Dam and Ponmudi.
 
 - **Hover** over the strip with a mouse and it stops; it carries on when the mouse leaves.
 - **Click or tap** a card to open a Google search for that place in a new tab.
@@ -195,6 +238,12 @@ To add a place, copy a whole `<li class="place">…</li>` block; to remove one, 
 
 Card photos are **4:5 portrait** crops exported at **480 × 600** and **800 × 1000**, as WebP plus JPEG, into `assets/images/attractions/`.
 
+### The Nearby Attractions page
+
+`nearby-attractions/index.html`, linked as **Opening times & visiting rules** beside the section heading, gives each place a fuller entry: what it is, the distance, opening times, dress code or other rules, and a **Find on Google** link. The text comes from the hosts' details. Distances there are measured from East Fort, the airport or the city centre, as the details give them, not from the homestay, and the page says so.
+
+Opening times and rules change, so check them about once a year. If you add or remove a place, change both the homepage card and the page entry, the "On this page" links at the top of the page, and the `ItemList` in the page's structured data.
+
 ### Photo credits
 
 These photos are freely licensed from [Wikimedia Commons](https://commons.wikimedia.org/) and were cropped to 4:5. Every licence except CC0 requires credit, which the page gives under **Photo credits** below the strip. Keep that list if you keep the photos. CC BY-SA also asks that changed versions (these crops) are shared under the same licence.
@@ -202,30 +251,44 @@ These photos are freely licensed from [Wikimedia Commons](https://commons.wikime
 | Place | Photographer | Licence | Original |
 | --- | --- | --- | --- |
 | Sree Padmanabhaswamy Temple | Aravind Sivaraj | CC BY-SA 3.0 | [File page](https://commons.wikimedia.org/wiki/File:Padmanabhaswamy_Temple_Gopuram,_eastern_view.JPG) |
-| Kovalam Beach | Amitbalani | CC0 | [File page](https://commons.wikimedia.org/wiki/File:Lighthouse_at_Kovalam_Beach,_Thiruvananthapuram.jpg) |
-| Napier Museum | Shagil Kannur | CC BY-SA 4.0 | [File page](https://commons.wikimedia.org/wiki/File:The_Napier_Museum_of_Thiruvananthapuram,_Kerala_03.jpg) |
 | Kuthiramalika Palace | Gausanchennai | CC BY-SA 4.0 | [File page](https://commons.wikimedia.org/wiki/File:Palace001.jpg) |
-| Shanghumugham Beach | Navaneeth Krishnan S | CC BY-SA 4.0 | [File page](https://commons.wikimedia.org/wiki/File:Sagarakanyaka_(The_Mermaid)_1990_Concrete,_Shankumugham_Beach,_Thiruvananthapuram_by_Kanayi_Kunhiraman_04.jpg) |
-| Ponmudi | Sujithshivam511 | CC BY-SA 4.0 | [File page](https://commons.wikimedia.org/wiki/File:Ponmudi,_kerala_India.jpg) |
-| Poovar Island | Arindambasu2 | CC BY-SA 4.0 | [File page](https://commons.wikimedia.org/wiki/File:Poovar_backwaters_boat_ride,_Kerala,_India.jpg) |
-| Kanakakunnu Palace | Jkurkure | CC BY-SA 4.0 | [File page](https://commons.wikimedia.org/wiki/File:Kanakakkunnu-palace-trivandrum.jpg) |
-| Neyyar Wildlife Sanctuary | JVN5871 | CC BY-SA 4.0 | [File page](https://commons.wikimedia.org/wiki/File:Neyyar_dam_reservoir_1.jpg) |
+| Napier Museum | Shagil Kannur | CC BY-SA 4.0 | [File page](https://commons.wikimedia.org/wiki/File:The_Napier_Museum_of_Thiruvananthapuram,_Kerala_03.jpg) |
+| Kanakakkunnu Palace | Jkurkure | CC BY-SA 4.0 | [File page](https://commons.wikimedia.org/wiki/File:Kanakakkunnu-palace-trivandrum.jpg) |
+| Shankhumugham Beach | Navaneeth Krishnan S | CC BY-SA 4.0 | [File page](https://commons.wikimedia.org/wiki/File:Sagarakanyaka_(The_Mermaid)_1990_Concrete,_Shankumugham_Beach,_Thiruvananthapuram_by_Kanayi_Kunhiraman_04.jpg) |
 | Veli Tourist Village | Aravind Sivaraj | CC BY-SA 3.0 | [File page](https://commons.wikimedia.org/wiki/File:Sunset_at_Veli_Lake.jpg) |
+| Kovalam Beach | Amitbalani | CC0 | [File page](https://commons.wikimedia.org/wiki/File:Lighthouse_at_Kovalam_Beach,_Thiruvananthapuram.jpg) |
+| Poovar Island | Arindambasu2 | CC BY-SA 4.0 | [File page](https://commons.wikimedia.org/wiki/File:Poovar_backwaters_boat_ride,_Kerala,_India.jpg) |
+| Neyyar Dam | JVN5871 | CC BY-SA 4.0 | [File page](https://commons.wikimedia.org/wiki/File:Neyyar_dam_reservoir_1.jpg) |
+| Ponmudi | Sujithshivam511 | CC BY-SA 4.0 | [File page](https://commons.wikimedia.org/wiki/File:Ponmudi,_kerala_India.jpg) |
+
+The Nearby Attractions page uses the same photos and repeats the same credits at the bottom.
 
 ## Booking enquiry form
 
 The form sends its answers as a pre-filled WhatsApp message (or email); see [`contact`](#contact). As well as name, phone, dates and guests, it asks for a **Room**:
 
-- **Single room** or **Double room**: the guest then also chooses the **number of rooms**, from 1 to 4 (it starts at 1). The message reads, for example, *Rooms: 2 double rooms*.
+- **Illam Nila**, **Illam Malar** or **Illam Tara**: the guest then also chooses the **number of rooms**, from 1 to 4 (it starts at 1). The message reads, for example, *Room: Illam Nila (single room)* and *Number of rooms: 2*.
 - **Whole property**: no room count is asked. The message reads *Room: Whole property*.
 
-The options are in `index.html`, in the two `<fieldset>`s inside `#enquiry-form`. To allow more than 4 rooms, copy the last `<label class="choice__option">` line in the "Number of rooms" fieldset and change its `value` and number. To rename an option, change only the text inside `<span class="choice__box">`, and keep its `value` (`single`, `double` or `whole`), because the script relies on it.
+The form can also arrive with a room already chosen:
+
+- the **Enquire** buttons on the homepage room cards and the whole-property band carry `data-room-pick="single"` (or `double`, `premium`, `whole`) and select that option as they scroll to the form;
+- the room pages link to `../../?room=single#contact` (and so on), which selects the room when the homepage opens.
+
+The options are in `index.html`, in the two `<fieldset>`s inside `#enquiry-form`. Each room option has:
+
+- a `value` (`single`, `double`, `premium` or `whole`), which the script and the links above rely on, so keep it;
+- `data-room-name` and `data-room-kind`, which are the room name and kind written into the message;
+- the visible name and short description, in `.choice__name` and `.choice__meta`.
+
+The count goes up to 4 for every room type, even if fewer rooms of that type exist; the hosts reply with what is free. To raise the limit, copy the last `<label class="choice__option">` line in the "Number of rooms" fieldset and change its `value` and number.
 
 ## Logo, favicon and fonts
 
 - **Logo.** `assets/images/logo.png` is the supplied logo. Only the screenshot borders and excess white margin were trimmed; it has not been redrawn or recoloured. It sits on an ivory plate so it stays legible over photographs and dark sections.
 - **Favicon and app icons.** These are the house emblem from the same logo, centred on white: `favicon.ico`, `assets/icons/*`. If you get a vector (SVG) version of the logo, sharper icons can be made from it.
 - **Fonts.** Cormorant Garamond and DM Sans are self-hosted as variable `woff2` files (Latin subset), so no request goes to Google Fonts. Both are licensed under the [SIL Open Font License 1.1](https://openfontlicense.org), which permits use on commercial websites.
+- **Numbers.** Cormorant Garamond's numerals are old-style (the "1" looks like an "I", and the 9 and 4 drop below the line), which made phone numbers and prices hard to read. So every digit, and the "+", set in the serif font is drawn from DM Sans instead, scaled to the height of Cormorant's capitals. This is done by the `"Illam Figures"` `@font-face` at the top of `css/style.css`, which comes first in `--font-serif`. It reuses the DM Sans file, so nothing extra is downloaded. To go back to Cormorant's own numerals, remove `"Illam Figures", ` from `--font-serif`.
 
 ## Hosting, caching and compression
 
@@ -237,8 +300,8 @@ The recommended policy:
 
 | Files | Cache-Control | Why |
 | --- | --- | --- |
-| `index.html` (and `/`) | `no-cache` | Visitors always get the latest page, which points to the latest CSS and JS. |
-| `css/*`, `js/*` | `public, max-age=31536000, immutable` | Safe because `index.html` references them as `style.css?v=1` and so on. **Raise the `?v=` number in `index.html` whenever you edit one of these files**, including `config.js`. |
+| HTML pages (`/`, `index.html`, `rooms/…/`, `nearby-attractions/`) | `no-cache` | Visitors always get the latest page, which points to the latest CSS and JS. |
+| `css/*`, `js/*` | `public, max-age=31536000, immutable` | Safe because every page references them as `style.css?v=17` and so on. **Raise the `?v=` number whenever you edit one of these files**, including `config.js`. Do it in all five pages: `index.html`, the three room pages and the Nearby Attractions page. |
 | `assets/*`, `favicon.ico` | `public, max-age=31536000, immutable` | Images and fonts. If you replace an image, give it a new file name. |
 | `robots.txt`, `sitemap.xml`, `site.webmanifest` | `public, max-age=86400` | |
 
@@ -253,7 +316,11 @@ Enable **Brotli** or **gzip** for HTML, CSS, JS, JSON, XML, SVG and `.webmanifes
 ```
 /
   Cache-Control: no-cache
-/index.html
+/*.html
+  Cache-Control: no-cache
+/rooms/*
+  Cache-Control: no-cache
+/nearby-attractions/*
   Cache-Control: no-cache
 /css/*
   Cache-Control: public, max-age=31536000, immutable
@@ -295,7 +362,7 @@ AddType image/webp .webp
 gzip on;
 gzip_types text/css application/javascript application/json image/svg+xml application/xml application/manifest+json;
 
-location = /index.html { add_header Cache-Control "no-cache"; }
+location ~* (\.html|/)$ { add_header Cache-Control "no-cache"; }
 location ~* \.(css|js|webp|jpg|jpeg|png|ico|woff2)$ {
   add_header Cache-Control "public, max-age=31536000, immutable";
 }
@@ -304,8 +371,8 @@ location ~* \.(css|js|webp|jpg|jpeg|png|ico|woff2)$ {
 ### robots.txt and sitemap.xml
 
 - `robots.txt` allows all crawlers and points to the sitemap. Update the domain in it.
-- `sitemap.xml` lists the one page plus key photos, for Google Images. Update the domain in it, and `<lastmod>` when content changes.
-- If the site is reachable both with and without `www`, have your host redirect one to the other. Make sure the canonical URL in `index.html` matches the version you keep.
+- `sitemap.xml` lists all five pages plus key photos, for Google Images. Update the domain in it, and `<lastmod>` when content changes. Add any new page you create.
+- If the site is reachable both with and without `www`, have your host redirect one to the other. Make sure the canonical URLs in the pages match the version you keep.
 
 ## Accessibility and performance
 

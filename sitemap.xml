@@ -4,12 +4,38 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://www.example.com/</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-08</lastmod>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
     <image:image><image:loc>https://www.example.com/assets/images/hero-image.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.example.com/assets/images/gallery/bedroom-lattice-windows-1200.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.example.com/assets/images/gallery/staircase-indoor-garden-960.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.example.com/assets/images/gallery/dining-area-954.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.example.com/rooms/illam-nila-non-ac-single-trivandrum/</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.example.com/rooms/illam-malar-ac-double-trivandrum/</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.example.com/rooms/illam-tara-premium-ac-double-trivandrum/</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.example.com/nearby-attractions/</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <image:image><image:loc>https://www.example.com/assets/images/attractions/padmanabhaswamy-temple-800.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.example.com/assets/images/attractions/kovalam-beach-800.jpg</image:loc></image:image>
   </url>
 </urlset>

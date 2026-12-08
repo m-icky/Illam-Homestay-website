@@ -26,29 +26,34 @@ window.ILLAM_CONFIG = {
   contact: {
     // WhatsApp number in international format, digits only, without "+" or spaces.
     // Example format: "91XXXXXXXXXX" (91 = India country code). Booking enquiries are sent here.
-    whatsapp: "",
+    whatsapp: "919847082894",
 
     // Telephone number as you want it displayed, e.g. "+91 XXXXX XXXXX".
-    phone: "",
+    // For more than one number, use a list: ["+91 XXXXX XXXXX", "+91 XXXXX XXXXX"]. The first is the main number.
+    phone: ["+91 98470 82894", "+91 95390 00641"],
 
     // Email address for enquiries.
-    email: "",
+    email: "illamhomestay2026@gmail.com",
   },
 
   location: {
     // Postal address. Leave a field empty if it does not apply.
     address: {
-      street: "",
-      locality: "",   // village / town / city
+      // One line, or a list of lines: ["House name / number", "Road or area"].
+      street: ["TC 25/3233(1), House No. D5", "Vanchiyoor Residents Association, Vanchiyoor P.O."],
+      landmark: "Near Uppidamoodu Bridge, opposite Zephyr Institute", // optional, helps with directions
+      locality: "Trivandrum",   // village / town / city
       district: "",
       region: "Kerala",
-      postalCode: "",
+      postalCode: "695035",
       country: "India",
     },
 
     // What Google Maps should search for, e.g. "Illam Homestay, <town>, Kerala".
     // Used for the map, the "Get Directions" button and the "Open in Google Maps" link.
-    mapsQuery: "",
+    // This points to Uppidamoodu Bridge, the landmark next to the house (Google Maps does not
+    // know the residents' association). For an exact pin, add the coordinates or the Google Maps share link below.
+    mapsQuery: "Uppidamoodu Bridge, Vanchiyoor, Thiruvananthapuram, Kerala 695035",
 
     // Optional: exact coordinates (more precise than mapsQuery), e.g. 9.9312 and 76.2673.
     latitude: null,
@@ -61,8 +66,13 @@ window.ILLAM_CONFIG = {
     // (must start with https://www.google.com/maps/embed). Overrides mapsQuery for the map only.
     mapEmbedUrl: "",
 
-    // Verified nearby places only, e.g. { name: "Place name", distance: "4 km" }.
-    nearby: [],
+    // Verified nearby places only, e.g. { name: "Place name", distance: "4 km" }. The distance is optional.
+    nearby: [
+      { name: "Sree Padmanabhaswamy Temple, East Fort" },
+      { name: "Attukal Temple" },
+      { name: "Thampanoor Railway Station" },
+      { name: "Trivandrum International Airport (TRV)" },
+    ],
   },
 
   // Full profile URLs. Leave empty to hide.
@@ -75,67 +85,89 @@ window.ILLAM_CONFIG = {
 
   /**
    * FACILITIES
-   * The items below are only what can be seen in the supplied property
-   * photographs. They are marked `confirmed: false` until the owner checks them.
-   * Unconfirmed items show a "To be confirmed" tag while showPlaceholders is true,
+   * All of these are confirmed by the hosts (`confirmed: true`).
+   * If you add a facility you are not yet sure of, set `confirmed: false`:
+   * unconfirmed items show a "To be confirmed" tag while showPlaceholders is true,
    * and are hidden when it is false.
    *
    * Available icons: ac, linen, shower, hotwater, wardrobe, lounge, dining, parking,
-   * wifi, fan, kitchen, tv, breakfast, garden, power, key, leaf
+   * wifi, fan, kitchen, tv, breakfast, garden, power, key, leaf, bed, kettle
    */
   facilities: [
     {
       icon: "ac",
-      title: "Air-Conditioned Bedrooms",
-      description: "Bedrooms fitted with split air-conditioning for cool, restful nights.",
-      confirmed: false,
+      title: "Air-Conditioned Rooms",
+      description: "Air-conditioning in our double bedrooms, Illam Malar and Illam Tara. Illam Nila is a well-ventilated non-AC room.",
+      confirmed: true,
+    },
+    {
+      icon: "shower",
+      title: "Private Attached Bathrooms",
+      description: "Every room has its own attached bathroom. The AC rooms add a water heater for a warm shower.",
+      confirmed: true,
+    },
+    {
+      icon: "wifi",
+      title: "Wi-Fi",
+      description: "Reliable Wi-Fi in every room, for keeping in touch with family or working remotely.",
+      confirmed: true,
+    },
+    {
+      icon: "tv",
+      title: "Television",
+      description: "A TV in every room for relaxing in the evening.",
+      confirmed: true,
+    },
+    {
+      icon: "wardrobe",
+      title: "Almirah Storage",
+      description: "A spacious almirah (wardrobe) in every room, so you can unpack and settle in, even for a long stay.",
+      confirmed: true,
+    },
+    {
+      icon: "bed",
+      title: "Extra-Soft Mattresses",
+      description: "Comfortable beds made up with extra-soft mattresses for a restful night.",
+      confirmed: true,
+    },
+    {
+      icon: "kettle",
+      title: "Electric Kettle",
+      description: "An in-room kettle in the AC rooms for tea, coffee or warm water at any hour.",
+      confirmed: true,
+    },
+    {
+      icon: "lounge",
+      title: "Common Hall",
+      description: "A spacious shared hall where every guest is welcome to relax and unwind.",
+      confirmed: true,
+    },
+    {
+      icon: "kitchen",
+      title: "Kitchen Access",
+      description: "Use of the kitchen is included when you book the whole property.",
+      confirmed: true,
     },
     {
       icon: "linen",
       title: "Fresh Linen & Towels",
       description: "Crisp white bed linen and fresh towels, ready for your arrival.",
-      confirmed: false,
-    },
-    {
-      icon: "shower",
-      title: "Modern Bathrooms",
-      description: "Tiled bathrooms with showers, kept clean and well maintained.",
-      confirmed: false,
-    },
-    {
-      icon: "hotwater",
-      title: "Hot Water",
-      description: "Water heaters in the bathrooms for a warm shower at any time of day.",
-      confirmed: false,
-    },
-    {
-      icon: "wardrobe",
-      title: "Wardrobe Storage",
-      description: "Spacious wardrobes with mirrors, so you can unpack and settle in.",
-      confirmed: false,
-    },
-    {
-      icon: "lounge",
-      title: "Living & Lounge Spaces",
-      description: "Comfortable sitting rooms to relax, read or spend time together.",
-      confirmed: false,
+      confirmed: true,
     },
     {
       icon: "dining",
       title: "Dining Area",
       description: "A dedicated dining space for shared meals and easy conversation.",
-      confirmed: false,
+      confirmed: true,
     },
     {
       icon: "parking",
       title: "Covered Car Porch",
       description: "A covered porch at the front of the house for parking.",
-      confirmed: false,
+      confirmed: true,
     },
 
-    // Examples you can enable once confirmed (remove the // at the start of the line):
-    // { icon: "wifi", title: "Wi-Fi", description: "Complimentary Wi-Fi throughout the house.", confirmed: true },
+    // Example you can enable once confirmed (remove the // at the start of the line):
     // { icon: "breakfast", title: "Home-Cooked Breakfast", description: "Traditional Kerala breakfast served each morning.", confirmed: true },
-    // { icon: "kitchen", title: "Kitchen Access", description: "A kitchen guests can use to prepare simple meals.", confirmed: true },
   ],
 };

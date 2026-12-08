@@ -53,7 +53,9 @@
     const addr = loc.address || {};
 
     const whatsapp = str(c.whatsapp).replace(/\D/g, '');
-    const phone = str(c.phone);
+    const phones = (Array.isArray(c.phone) ? c.phone : [c.phone])
+      .map(str)
+      .filter((number) => number.replace(/\D/g, '').length >= 6);
     const email = str(c.email);
 
     const isNumber = (v) => v !== null && v !== undefined && v !== '' && Number.isFinite(Number(v));
@@ -62,8 +64,10 @@
     const lng = hasCoords ? Number(loc.longitude) : null;
     const query = hasCoords ? `${lat},${lng}` : str(loc.mapsQuery);
 
+    const streetLines = (Array.isArray(addr.street) ? addr.street : [addr.street]).map(str).filter(Boolean);
     const address = {
-      street: str(addr.street),
+      street: streetLines.join(', '),
+      landmark: str(addr.landmark),
       locality: str(addr.locality),
       district: str(addr.district),
       region: str(addr.region),
@@ -71,8 +75,15 @@
       country: str(addr.country),
     };
     const hasAddress = Boolean(address.street || address.locality);
+    // Indian style: street lines, landmark, "Town – PIN", "State, Country"
+    const town = [address.locality, address.district].filter(Boolean).join(', ');
     const addressLines = hasAddress
-      ? [address.street, address.locality, address.district, [address.region, address.postalCode].filter(Boolean).join(' '), address.country].filter(Boolean)
+      ? [
+        ...streetLines,
+        address.landmark,
+        [town, address.postalCode].filter(Boolean).join(' – '),
+        [address.region, address.country].filter(Boolean).join(', '),
+      ].filter(Boolean)
       : [];
 
     const mapsLinkRaw = str(loc.mapsLink);
@@ -81,7 +92,8 @@
 
     return {
       whatsapp: whatsapp.length >= 8 && whatsapp.length <= 15 ? whatsapp : '',
-      phone: phone.replace(/\D/g, '').length >= 6 ? phone : '',
+      phone: phones[0] || '',
+      phones,
       email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : '',
       address,
       hasAddress,
@@ -141,7 +153,15 @@
      ------------------------------------------------------------------ */
   function initContactBindings() {
     const renderers = {
-      phone: (node) => contact.phone && el('a', { href: telHref(contact.phone), text: `${node.dataset.prefix || ''}${contact.phone}` }),
+      phone: (node) => {
+        if (!contact.phones.length) return null;
+        const fragment = document.createDocumentFragment();
+        contact.phones.forEach((number, i) => {
+          if (i) fragment.append(el('br'));
+          fragment.append(el('a', { href: telHref(number), text: `${node.dataset.prefix || ''}${number}` }));
+        });
+        return fragment;
+      },
       whatsapp: (node) => contact.whatsapp && el('a', {
         href: whatsappHref('Hello Illam Homestay, I would like to enquire about a stay.'),
         target: '_blank',
@@ -166,6 +186,16 @@
       const content = render ? render(node) : null;
       if (content) node.replaceChildren(content);
       else if (!SHOW_PLACEHOLDERS) node.closest('[data-contact-wrap]')?.setAttribute('hidden', '');
+    });
+
+    // WhatsApp buttons: <a data-whatsapp="Pre-filled message" hidden>
+    $$('a[data-whatsapp]').forEach((link) => {
+      if (!contact.whatsapp) return;
+      link.href = whatsappHref(link.dataset.whatsapp || 'Hello Illam Homestay, I would like to enquire about a stay.');
+      link.target = '_blank';
+      link.rel = 'noopener';
+      link.append(newTabHint());
+      link.hidden = false;
     });
 
     const socialList = $('[data-social]');
@@ -202,6 +232,8 @@
     power: '<path d="M22 5 10 22h9l-2 13 12-17h-9Z"/>',
     key: '<circle cx="13" cy="20" r="6"/><path d="M19 20h16M30 20v5M35 20v4"/>',
     leaf: '<path d="M8 32C8 18 18 8 33 7c0 15-10 25-24 25Z"/><path d="M8 32 22 18"/>',
+    bed: '<path d="M5 31V9M5 25h30v6M35 31v-9a4 4 0 0 0-4-4H17v7"/><circle cx="11" cy="20" r="3"/>',
+    kettle: '<path d="M9 33h22"/><path d="M12 33l1.6-14h12.8L28 33"/><path d="M13.6 21 8 16.5V21l4.8 4"/><path d="M15 19c0-4 2.2-6.5 5-6.5s5 2.5 5 6.5"/><path d="M19 12.5V10h2v2.5"/>',
   };
 
   const facilityIcon = (name) => {
@@ -354,7 +386,7 @@
 
     const a = contact.address;
     const postal = { '@type': 'PostalAddress' };
-    if (a.street) postal.streetAddress = a.street;
+    if (a.street) postal.streetAddress = [a.street, a.landmark].filter(Boolean).join(', ');
     if (a.locality) postal.addressLocality = a.locality;
     if (a.region) postal.addressRegion = a.region;
     if (a.postalCode) postal.postalCode = a.postalCode;
@@ -1227,18 +1259,23 @@
       return !message;
     };
 
-    // Room choice: single or double rooms (with a count of 1–4), or the whole property
+    // Room choice: one of the room types (with a count of 1–4), or the whole property.
+    // Each room input carries data-room-name ("Illam Nila") and data-room-kind ("single room").
     const roomInputs = $$('input[name="room"]', form);
     const countInputs = $$('input[name="rooms"]', form);
     const countLabel = $('[data-room-count-label]', form);
-    const checkedValue = (inputs) => (inputs.find((input) => input.checked) || {}).value || '';
-    const needsCount = () => ['single', 'double'].includes(checkedValue(roomInputs));
+    const checkedInput = (inputs) => inputs.find((input) => input.checked) || null;
+    const checkedValue = (inputs) => (checkedInput(inputs) || {}).value || '';
+    const needsCount = () => {
+      const value = checkedValue(roomInputs);
+      return Boolean(value) && value !== 'whole';
+    };
 
     const groups = {
       room: {
         node: $('[data-room-group]', form),
         inputs: roomInputs,
-        rule: () => (checkedValue(roomInputs) ? '' : 'Please choose a single room, a double room or the whole property.'),
+        rule: () => (checkedValue(roomInputs) ? '' : 'Please choose a room or the whole property.'),
       },
       rooms: {
         node: $('[data-room-count]', form),
@@ -1259,11 +1296,11 @@
     };
 
     const updateRoomCount = () => {
-      const type = checkedValue(roomInputs);
-      const show = type === 'single' || type === 'double';
+      const show = needsCount();
       if (groups.rooms.node) groups.rooms.node.hidden = !show;
       if (show) {
-        if (countLabel) countLabel.textContent = `Number of ${type} rooms`;
+        const kind = checkedInput(roomInputs).dataset.roomKind || 'room';
+        if (countLabel) countLabel.textContent = `Number of ${kind}s`;
         if (!checkedValue(countInputs) && countInputs[0]) countInputs[0].checked = true; // start at 1
       }
       validateGroup('rooms');
@@ -1271,6 +1308,22 @@
     };
     roomInputs.forEach((input) => input.addEventListener('change', updateRoomCount));
     countInputs.forEach((input) => input.addEventListener('change', () => validateGroup('rooms')));
+
+    // "Enquire" links pick a room: <a href="#contact" data-room-pick="double">, or ?room=double from another page
+    const pickRoom = (value) => {
+      const input = roomInputs.find((item) => item.value === value);
+      if (!input) return;
+      input.checked = true;
+      updateRoomCount();
+    };
+    document.addEventListener('click', (event) => {
+      const link = event.target.closest('[data-room-pick]');
+      if (link) pickRoom(link.dataset.roomPick);
+    });
+    try {
+      const requested = new URLSearchParams(window.location.search).get('room');
+      if (requested) pickRoom(requested);
+    } catch (_) { /* URLSearchParams unavailable */ }
 
     const updateNights = () => {
       const a = fromISO(fields.checkin.value);
@@ -1321,8 +1374,14 @@
       const checkout = fromISO(fields.checkout.value);
       const nights = nightsBetween(checkin, checkout);
       const guests = fields.guests.value;
-      const roomType = checkedValue(roomInputs);
+      const room = checkedInput(roomInputs);
       const roomCount = Number(checkedValue(countInputs)) || 1;
+      const roomLines = room.value === 'whole'
+        ? ['Room: Whole property']
+        : [
+          `Room: ${room.dataset.roomName || room.value} (${room.dataset.roomKind || 'room'})`,
+          `Number of rooms: ${roomCount}`,
+        ];
       const lines = [
         '*Booking enquiry: Illam Homestay*',
         '',
@@ -1330,7 +1389,7 @@
         `Phone: ${fields.phone.value.trim()}`,
         `Check-in: ${formatDate(checkin)}`,
         `Check-out: ${formatDate(checkout)} (${nights} night${nights === 1 ? '' : 's'})`,
-        roomType === 'whole' ? 'Room: Whole property' : `Rooms: ${roomCount} ${roomType} room${roomCount === 1 ? '' : 's'}`,
+        ...roomLines,
         `Guests: ${/^\d+$/.test(guests) ? guests : guests.toLowerCase()}`,
       ];
       const note = fields.message.value.trim();
