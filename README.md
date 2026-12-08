@@ -6,6 +6,7 @@ The website for Illam Homestay: a one-page homepage plus a page for each room an
 - [Before going live](#before-going-live)
 - [Editing your details: `js/config.js`](#editing-your-details-jsconfigjs)
 - [Setting the domain](#setting-the-domain)
+- [Search keywords (SEO)](#search-keywords-seo)
 - [Rooms and tariff](#rooms-and-tariff)
 - [Photographs](#photographs)
 - [Nearby attractions](#nearby-attractions)
@@ -140,6 +141,29 @@ Replace `https://www.example.com/` with the real address, including the trailing
 | `sitemap.xml` | every `<loc>` and `<image:loc>`. Also update `<lastmod>` whenever the site changes. |
 
 A find-and-replace across the whole folder for `https://www.example.com/` catches them all. Social networks need the absolute `og:image` URL to show the link preview, which is why it has to be the real domain.
+
+## Search keywords (SEO)
+
+Each page targets its own search phrases:
+
+| Page | Main phrases |
+| --- | --- |
+| Homepage | homestay in Trivandrum / Thiruvananthapuram; near Padmanabhaswamy Temple, East Fort and the airport; long stay, family and group homestay |
+| Illam Nila | budget single room in Trivandrum, non-AC room, affordable homestay near Padmanabhaswamy Temple, solo and monthly stays |
+| Illam Malar | AC double room in Trivandrum, AC rooms near Padmanabhaswamy Temple, couple-friendly, near the airport and East Fort |
+| Illam Tara | premium homestay in Trivandrum, premium AC double room, family homestay near the temple, long stays, group bookings |
+| Nearby Attractions | Padmanabhaswamy Temple timings and dress code, places to visit in Trivandrum, and each of the ten places by name |
+
+They appear in four places on each page, from most to least important:
+
+1. **`<title>` and `<meta name="description">`.** This is what Google shows in search results. Keep titles to about 60 characters and descriptions to about 160, or they get cut off.
+2. **The visible text.** Headings and paragraphs mention Thiruvananthapuram (Trivandrum), Vanchiyoor, East Fort, Sree Padmanabhaswamy Temple, the airport, monthly stays, and families and groups, in ordinary sentences. Keep it that way: Google penalises hidden text and phrases repeated unnaturally.
+3. **`"keywords"` in the structured data** (the `application/ld+json` block in the `<head>`).
+4. **`<meta name="keywords">`**, the full list of phrases for that page. Google ignores this tag, and Bing gives it little weight. It is mainly a record of what each page targets.
+
+To add a phrase, add it to that page's keywords tag and its `"keywords"` line. If the phrase matters, also work it naturally into the title, description or text.
+
+For searches like "homestay in Trivandrum", the on-page words help, but local rankings depend most on a **Google Business Profile**: the right map pin, photos, opening details and guest reviews. Set it up once the domain is live, and link it to this site.
 
 ## Rooms and tariff
 
